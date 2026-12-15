@@ -1,12 +1,19 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useImperativeHandle, forwardRef } from 'react'
 
-function UploadPanel({ onAnalysisComplete, onUploadStart, onProgress, onUploadProgress, onCancelUpload }) {
+const UploadPanel = forwardRef(({ onAnalysisComplete, onUploadStart, onProgress, onUploadProgress }, ref) => {
   const [file, setFile] = useState(null)
-  const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [isDragging, setIsDragging] = useState(false)
   const fileInputRef = useRef(null)
   const xhrRef = useRef(null)
+
+  // Lets App abort an in-flight upload when the user hits Cancel on the upload screen
+  useImperativeHandle(ref, () => ({
+    cancelUpload: () => {
+      xhrRef.current?.abort()
+      xhrRef.current = null
+    },
+  }))
 
   const validateAndSetFile = (selected) => {
     if (selected && selected.type === 'video/mp4') {
@@ -99,11 +106,6 @@ function UploadPanel({ onAnalysisComplete, onUploadStart, onProgress, onUploadPr
     xhr.send(formData)
   }
 
-  const handleCancelUpload = () => {
-    xhrRef.current?.abort()
-    onCancelUpload?.()
-  }
-
   return (
     <div className="bg-gray-800 p-6 rounded-lg max-w-md mx-auto">
       <h2 className="text-xl font-semibold mb-4">Upload Footage</h2>
@@ -151,13 +153,13 @@ function UploadPanel({ onAnalysisComplete, onUploadStart, onProgress, onUploadPr
 
       <button
         onClick={handleUpload}
-        disabled={!file || loading}
+        disabled={!file}
         className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 text-white py-2 rounded-md font-medium"
       >
-        {loading ? 'Unrawing your footage...' : 'Unraw your footage'}
+        Unraw your footage
       </button>
     </div>
   )
-}
+})
 
 export default UploadPanel

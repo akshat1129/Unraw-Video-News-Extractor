@@ -10,25 +10,22 @@ function HistoryModal({ onSelectAnalysis, onClose, isClosing }) {
   const [confirmingDeleteId, setConfirmingDeleteId] = useState(null)
 
   useEffect(() => {
+    const fetchHistory = async () => {
+      try {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/history`, {
+          headers: { 'ngrok-skip-browser-warning': 'true' },
+        })
+        if (!response.ok) throw new Error('Failed to load history')
+        const data = await response.json()
+        setHistory(data.history)
+      } catch {
+        setError('Could not load history. Check that the backend is running.')
+      } finally {
+        setLoading(false)
+      }
+    }
     fetchHistory()
   }, [])
-
-  const fetchHistory = async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/history`, {
-        headers: { 'ngrok-skip-browser-warning': 'true' },
-      })
-      if (!response.ok) throw new Error('Failed to load history')
-      const data = await response.json()
-      setHistory(data.history)
-    } catch (err) {
-      setError('Could not load history. Check that the backend is running.')
-    } finally {
-      setLoading(false)
-    }
-  }
 
   const formatDate = (isoString) => {
     const date = new Date(isoString)

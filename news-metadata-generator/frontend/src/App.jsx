@@ -19,6 +19,7 @@ function App() {
   const [uploadProgress, setUploadProgress] = useState(0)
   const [uploadingFilename, setUploadingFilename] = useState('')
   const videoPlayerRef = useRef(null)
+  const uploadPanelRef = useRef(null)
   const [viewingHistoryItem, setViewingHistoryItem] = useState(null) 
   const [showHistory, setShowHistory] = useState(false)
   const [isHistoryClosing, setIsHistoryClosing] = useState(false)
@@ -70,6 +71,7 @@ function App() {
   }
 
   const handleCancelUpload = () => {
+    uploadPanelRef.current?.cancelUpload()
     setStatus('idle')
     setUploadProgress(0)
   }
@@ -207,11 +209,11 @@ function App() {
         >
           <div className="w-full flex-shrink-0 px-2">
             <UploadPanel
+              ref={uploadPanelRef}
               onAnalysisComplete={handleAnalysisComplete}
               onUploadStart={handleUploadStart}
               onProgress={handleProgress}
               onUploadProgress={handleUploadProgress}
-              onCancelUpload={handleCancelUpload}
             />
           </div>
 
