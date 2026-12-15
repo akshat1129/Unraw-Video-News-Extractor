@@ -147,3 +147,7 @@ LLaVA 7B, Qwen2.5-VL 7B, and MiniCPM-V were compared on raw emergency-response f
 - Video-native multi-frame models (e.g. LLaVA-Video, Qwen2.5-Omni)
 - Editable scene labels in the UI (the backend `PATCH /scene/{id}` already exists)
 - Permanent deployment (frontend on Vercel, backend on a hosted GPU) instead of Colab + ngrok
+
+## License
+
+Released under the [MIT License](LICENSE).
